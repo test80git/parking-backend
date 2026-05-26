@@ -40,4 +40,30 @@ public class CarRepository {
         return car;
     }
 
+    // Найти все машины владельца
+    public List<Car> findByOwnerId(Long ownerId) {
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE owner_id = ? AND (is_deleted = false OR is_deleted IS NULL)";
+        return jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class), ownerId);
+    }
+
+    // Мягкое удаление машины
+    public void softDelete(Long id) {
+        String sql = "UPDATE cars SET is_deleted = true WHERE id = ?";
+        jdbcTemplate.update(sql, id);
+    }
+
+    // Обновление машины
+    public void update(Car car) {
+        String sql = "UPDATE cars SET plate_number = ?, brand = ?, owner_id = ? WHERE id = ?";
+        jdbcTemplate.update(sql, car.getPlateNumber(), car.getBrand(), car.getOwnerId(), car.getId());
+    }
+
+    // Создание машины
+    public Car insert(Car car) {
+        String sql = "INSERT INTO cars (plate_number, brand, owner_id) VALUES (?, ?, ?) RETURNING id";
+        Long id = jdbcTemplate.queryForObject(sql, Long.class, car.getPlateNumber(), car.getBrand(), car.getOwnerId());
+        car.setId(id);
+        return car;
+    }
+
 }

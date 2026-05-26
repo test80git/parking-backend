@@ -9,4 +9,5 @@ public class Owner {
     private String fullName;
     private String phone;
     private LocalDateTime createdAt;
+    private Boolean isDeleted;
 }

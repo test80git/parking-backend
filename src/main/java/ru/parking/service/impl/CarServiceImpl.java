@@ -30,7 +30,7 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public Car saveOrUpdate(String plateNumber, String brand, Long ownerId) {
-       log.info("Start save or update car : {}", plateNumber);
+        log.info("Start save or update car : {}", plateNumber);
         Car existing = carRepository.findByPlateNumber(plateNumber);
 
         if (existing != null) {
@@ -43,6 +43,26 @@ public class CarServiceImpl implements CarService {
             // Создаём новую
             return carRepository.insert(plateNumber, brand, ownerId);
         }
+    }
+
+    @Override
+    public List<Car> findByOwnerId(Long ownerId) {
+        return carRepository.findByOwnerId(ownerId);
+    }
+
+    @Override
+    public void softDelete(Long id) {
+        carRepository.softDelete(id);
+    }
+
+    @Override
+    public void update(Car car) {
+        carRepository.update(car);
+    }
+
+    @Override
+    public Car insert(Car car) {
+        return carRepository.insert(car);
     }
 
 }

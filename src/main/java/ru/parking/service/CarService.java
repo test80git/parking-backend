@@ -15,4 +15,9 @@ public interface CarService {
      */
     Car saveOrUpdate(String plateNumber, String brand, Long ownerId);
 
+    List<Car> findByOwnerId(Long ownerId);
+    void softDelete(Long id);
+    void update(Car car);
+    Car insert(Car car);
+
 }

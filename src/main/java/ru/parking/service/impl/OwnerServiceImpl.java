@@ -43,4 +43,24 @@ public class OwnerServiceImpl implements OwnerService {
         return ownerRepository.searchByFullName(query);
     }
 
+    @Override
+    public List<Owner> findAllNotDeleted() {
+        return ownerRepository.findAllNotDeleted();
+    }
+
+    @Override
+    public Owner findById(Long id) {
+        return ownerRepository.findById(id);
+    }
+
+    @Override
+    public void softDelete(Long id) {
+        ownerRepository.softDelete(id);
+    }
+
+    @Override
+    public void update(Owner owner) {
+        ownerRepository.update(owner);
+    }
+
 }

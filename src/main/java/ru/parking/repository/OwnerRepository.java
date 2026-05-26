@@ -46,4 +46,29 @@ public class OwnerRepository {
         return owner;
     }
 
+    // Найти всех владельцев (не удалённых)
+    public List<Owner> findAllNotDeleted() {
+        String sql = "SELECT id, full_name as fullName, phone, created_at as createdAt FROM owners WHERE is_deleted = false OR is_deleted IS NULL ORDER BY id";
+        return jdbcTemplate.query(sql, new DataClassRowMapper<>(Owner.class));
+    }
+
+    // Найти владельца по ID с проверкой is_deleted
+    public Owner findById(Long id) {
+        String sql = "SELECT id, full_name as fullName, phone, created_at as createdAt FROM owners WHERE id = ? AND (is_deleted = false OR is_deleted IS NULL)";
+        List<Owner> owners = jdbcTemplate.query(sql, new DataClassRowMapper<>(Owner.class), id);
+        return owners.isEmpty() ? null : owners.getFirst();
+    }
+
+    // Мягкое удаление владельца
+    public void softDelete(Long id) {
+        String sql = "UPDATE owners SET is_deleted = true WHERE id = ?";
+        jdbcTemplate.update(sql, id);
+    }
+
+    // Обновление владельца
+    public void update(Owner owner) {
+        String sql = "UPDATE owners SET full_name = ?, phone = ? WHERE id = ?";
+        jdbcTemplate.update(sql, owner.getFullName(), owner.getPhone(), owner.getId());
+    }
+
 }
