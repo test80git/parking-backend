@@ -1,0 +1,43 @@
+package ru.parking.repository;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import ru.parking.model.Car;
+import java.util.List;
+
+@Repository
+@RequiredArgsConstructor
+public class CarRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public List<Car> findAll() {
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE is_deleted = false OR is_deleted IS NULL";
+        return jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class));
+    }
+
+    public Car findByPlateNumber(String plateNumber) {
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE plate_number = ?";
+        List<Car> cars = jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class), plateNumber);
+        return cars.isEmpty() ? null : cars.getFirst();
+    }
+
+    public void update(String plateNumber, String brand, Long ownerId) {
+        String sql = "UPDATE cars SET brand = ?, owner_id = ? WHERE plate_number = ?";
+        jdbcTemplate.update(sql, brand, ownerId, plateNumber);
+    }
+
+    public Car insert(String plateNumber, String brand, Long ownerId) {
+        String sql = "INSERT INTO cars (plate_number, brand, owner_id) VALUES (?, ?, ?) RETURNING id";
+        Long id = jdbcTemplate.queryForObject(sql, Long.class, plateNumber, brand, ownerId);
+        Car car = new Car();
+        car.setId(id);
+        car.setPlateNumber(plateNumber);
+        car.setBrand(brand);
+        car.setOwnerId(ownerId);
+        return car;
+    }
+
+}
