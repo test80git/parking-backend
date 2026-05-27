@@ -8,16 +8,21 @@ public interface CarService {
 
     List<Car> findAll();
 
-    Car findByPlateNumber(String plateNumber);
+    Car findById(Long id);
 
     /**
-     *  Обновить или создать машину
+     * Обновить или создать машину
      */
     Car saveOrUpdate(String plateNumber, String brand, Long ownerId);
 
     List<Car> findByOwnerId(Long ownerId);
+
     void softDelete(Long id);
+
     void update(Car car);
+
     Car insert(Car car);
+
+    List<Car> findByOwnerIds(List<Long> ownerIds);
 
 }

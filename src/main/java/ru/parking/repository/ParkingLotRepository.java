@@ -24,11 +24,11 @@ public class ParkingLotRepository {
     public List<ParkingLot> findAll() {
         log.info("Start find all parking lots");
         String sql = """
-                    SELECT id, name, rows_count as rowsCount, cols_count as colsCount, 
+                    SELECT id, name, rows_count as rowsCount, cols_count as colsCount,
                            price_per_day as pricePerDay, created_at as createdAt,
                            is_current as isCurrent, is_deleted as isDeleted
-                    FROM parking_lots 
-                    WHERE is_deleted = false OR is_deleted IS NULL 
+                    FROM parking_lots
+                    WHERE is_deleted = false OR is_deleted IS NULL
                     ORDER BY id
                 """;
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(ParkingLot.class));

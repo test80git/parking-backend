@@ -1,14 +1,18 @@
 package ru.parking.repository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.parking.model.Car;
+
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
+@Slf4j
 public class CarRepository {
 
     private final JdbcTemplate jdbcTemplate;
@@ -16,6 +20,12 @@ public class CarRepository {
     public List<Car> findAll() {
         String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE is_deleted = false OR is_deleted IS NULL";
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class));
+    }
+
+    public Car findById(Long id) {
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE id = ? AND (is_deleted = false OR is_deleted IS NULL)";
+        List<Car> cars = jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class), id);
+        return cars.isEmpty() ? null : cars.getFirst();
     }
 
     public Car findByPlateNumber(String plateNumber) {
@@ -64,6 +74,15 @@ public class CarRepository {
         Long id = jdbcTemplate.queryForObject(sql, Long.class, car.getPlateNumber(), car.getBrand(), car.getOwnerId());
         car.setId(id);
         return car;
+    }
+
+    public List<Car> findByOwnerIds(List<Long> ownerIds) {
+        String placeholders = ownerIds.stream()
+                .map(id -> "?")
+                .collect(Collectors.joining(","));
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE owner_id IN (" + placeholders + ") AND (is_deleted = false OR is_deleted IS NULL)";
+        log.info("Запрос в БД: {}", sql);
+        return jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class), ownerIds.toArray());
     }
 
 }

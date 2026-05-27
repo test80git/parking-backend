@@ -49,10 +49,10 @@ public class SessionRepository {
                     JOIN spots s ON ps.spot_id = s.id
                     JOIN cars c ON ps.car_id = c.id
                     JOIN owners o ON c.owner_id = o.id
-                    WHERE s.lot_id = ? 
-                      AND ps.is_deleted = false          
+                    WHERE s.lot_id = ?
+                      AND ps.is_deleted = false
                       AND ps.end_time >= NOW()
-                    ORDER BY ps.start_time 
+                    ORDER BY ps.start_time
                 """;
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(ParkingSession.class), lotId);
     }
@@ -292,7 +292,9 @@ public class SessionRepository {
             params.add(startDateTo);
         }
 
-        return jdbcTemplate.queryForObject(sql.toString(), Integer.class, params.toArray());
+        Integer i = jdbcTemplate.queryForObject(sql.toString(), Integer.class, params.toArray());
+        assert i != null;
+        return i;
     }
 
 }

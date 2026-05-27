@@ -16,12 +16,8 @@ import ru.parking.dto.CreateSessionRequest;
 import ru.parking.dto.PageResponse;
 import ru.parking.dto.PayRequest;
 import ru.parking.dto.SessionFilterRequest;
-import ru.parking.model.ParkingLot;
 import ru.parking.model.ParkingSession;
-import ru.parking.model.Spot;
-import ru.parking.service.ParkingLotService;
 import ru.parking.service.SessionService;
-import ru.parking.service.SpotService;
 
 import java.util.List;
 

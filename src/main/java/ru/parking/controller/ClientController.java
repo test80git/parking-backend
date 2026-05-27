@@ -28,14 +28,7 @@ public class ClientController {
     @GetMapping
     public List<OwnerWithCarsDto> getAllClients() {
         log.info("Get all clients");
-        List<Owner> owners = ownerService.findAllNotDeleted();
-
-        return owners.stream().map(owner -> {
-            OwnerWithCarsDto dto = new OwnerWithCarsDto();
-            dto.setOwner(owner);
-            dto.setCars(carService.findByOwnerId(owner.getId()));
-            return dto;
-        }).toList();
+        return ownerService.findAllNotDeleted();
     }
 
     // Получить клиента по ID

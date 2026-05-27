@@ -1,5 +1,6 @@
 package ru.parking.service;
 
+import ru.parking.dto.OwnerWithCarsDto;
 import ru.parking.model.Owner;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface OwnerService {
 
     List<Owner> searchByFullName(String query);
 
-    List<Owner> findAllNotDeleted();
+    List<OwnerWithCarsDto> findAllNotDeleted();
 
     Owner findById(Long id);
 
