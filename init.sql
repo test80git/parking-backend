@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS parking_lots
     cols_count    INT            DEFAULT 5,
     price_per_day DECIMAL(10, 2) DEFAULT 100.00,
     created_at    TIMESTAMP      DEFAULT CURRENT_TIMESTAMP,
-    is_deleted    BOOLEAN        DEFAULT FALSE
+    is_deleted    BOOLEAN        DEFAULT FALSE,
+    is_current    BOOLEAN        DEFAULT FALSE
 );
 
 CREATE TABLE IF NOT EXISTS spots

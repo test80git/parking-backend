@@ -33,26 +33,6 @@ public class ParkingController {
     private static final Logger log = LoggerFactory.getLogger(ParkingController.class);
 
     private final SessionService sessionService;
-    private final ParkingLotService parkingLotService;
-    private final SpotService spotService;
-
-    // Получить все стоянки
-    @GetMapping("/lots")
-    public List<ParkingLot> getLots() {
-        return parkingLotService.findAll();
-    }
-
-    // Получить все места на стоянке
-    @GetMapping("/lots/{lotId}/spots")
-    public List<Spot> getSpots(@PathVariable Long lotId) {
-        return spotService.findByLotId(lotId);
-    }
-
-    // Получить активные сессии для стоянки
-    @GetMapping("/lots/{lotId}/sessions")
-    public List<ParkingSession> getActiveSessions(@PathVariable Long lotId) {
-        return sessionService.findActiveByLotId(lotId);
-    }
 
     // Получить активную сессию по ID места
     @GetMapping("/spots/{spotId}/active-session")

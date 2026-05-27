@@ -31,4 +31,16 @@ public class SpotServiceImpl implements SpotService {
         spotRepository.updateSpotStatus(spotId, status);
     }
 
+    @Override
+    public void generateSpots(Long lotId, int rows, int cols) {
+        log.info("Start generate Spots with lotId: {}, rows: {}, cols: {}", lotId, rows, cols);
+        spotRepository.generateSpots(lotId, rows, cols);
+    }
+
+    @Override
+    public void softDeleteByLotId(Long lotId) {
+        log.info("Start Delete Spot by lotId: {}", lotId);
+        spotRepository.softDeleteByLotId(lotId);
+    }
+
 }

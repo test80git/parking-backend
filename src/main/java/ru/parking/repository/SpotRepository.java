@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.parking.model.Spot;
+
 import java.util.List;
 
 @Repository
@@ -29,6 +30,28 @@ public class SpotRepository {
         jdbcTemplate.update(sql, status, spotId);
     }
 
+    public void softDeleteByLotId(Long lotId) {
+        String sql = "UPDATE spots SET is_deleted = true WHERE lot_id = ?";
+        jdbcTemplate.update(sql, lotId);
+    }
 
+    /**
+     * Заполнение таблицы именами места
+     *
+     * @param lotId - номер автостоянки
+     * @param rows - количество рядов
+     * @param cols - количество мест в ряду
+     */
+    public void generateSpots(Long lotId, int rows, int cols) {
+        String sql = "INSERT INTO spots (lot_id, spot_number, status) VALUES (?, ?, 'free')";
+
+        for (int i = 0; i < rows; i++) {
+            char rowChar = (char) ('A' + i);
+            for (int j = 1; j <= cols; j++) {
+                String spotNumber = String.valueOf(rowChar) + j;
+                jdbcTemplate.update(sql, lotId, spotNumber);
+            }
+        }
+    }
 
 }

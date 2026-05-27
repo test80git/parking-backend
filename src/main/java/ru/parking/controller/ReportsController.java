@@ -24,4 +24,5 @@ public class ReportsController {
         PageResponse<ParkingSession> response = sessionService.getSessionsWithFilter(request);
         return ResponseEntity.ok(response);
     }
+
 }

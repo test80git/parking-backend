@@ -11,4 +11,6 @@ public class ParkingLot {
     private Integer colsCount;
     private Double pricePerDay;
     private LocalDateTime createdAt;
+    private Boolean isCurrent;
+    private Boolean isDeleted;
 }
