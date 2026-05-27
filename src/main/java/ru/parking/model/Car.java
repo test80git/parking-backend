@@ -8,4 +8,5 @@ public class Car {
     private String plateNumber;
     private String brand;
     private Long ownerId;
+    private Boolean isDeleted;
 }

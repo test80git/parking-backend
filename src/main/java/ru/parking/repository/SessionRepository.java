@@ -69,10 +69,10 @@ public class SessionRepository {
                     JOIN spots s ON ps.spot_id = s.id
                     JOIN cars c ON ps.car_id = c.id
                     JOIN owners o ON c.owner_id = o.id
-                    WHERE ps.spot_id = ? 
-                        AND ps.is_deleted = false 
+                    WHERE ps.spot_id = ?
+                        AND ps.is_deleted = false
                         AND ps.end_time > NOW()
-                    ORDER BY ps.start_time DESC 
+                    ORDER BY ps.start_time DESC
                 """;
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(ParkingSession.class), spotId);
     }
@@ -170,7 +170,7 @@ public class SessionRepository {
                                                 String sortField, String sortOrder,
                                                 int limit, int offset) {
         StringBuilder sql = new StringBuilder("""
-        SELECT ps.*, 
+        SELECT ps.*,
                s.spot_number as spotNumber,
                c.plate_number as carNumber,
                c.brand as carBrand,
@@ -213,36 +213,17 @@ public class SessionRepository {
         String order = "asc".equalsIgnoreCase(sortOrder) ? "ASC" : "DESC";
 
         // Маппинг полей для сортировки
-        String orderByField;
-        switch (sortField) {
-            case "spotNumber":
-                orderByField = "s.spot_number";
-                break;
-            case "carNumber":
-                orderByField = "c.plate_number";
-                break;
-            case "carBrand":
-                orderByField = "c.brand";
-                break;
-            case "ownerName":
-                orderByField = "o.full_name";
-                break;
-            case "totalPrice":
-                orderByField = "ps.total_price";
-                break;
-            case "isPaid":
-                orderByField = "ps.is_paid";
-                break;
-            case "startTime":
-                orderByField = "ps.start_time";
-                break;
-            case "endTime":
-                orderByField = "ps.end_time";
-                break;
-            default:
-                orderByField = "ps.id";
-                break;
-        }
+        String orderByField = switch (sortField) {
+            case "spotNumber" -> "s.spot_number";
+            case "carNumber" -> "c.plate_number";
+            case "carBrand" -> "c.brand";
+            case "ownerName" -> "o.full_name";
+            case "totalPrice" -> "ps.total_price";
+            case "isPaid" -> "ps.is_paid";
+            case "startTime" -> "ps.start_time";
+            case "endTime" -> "ps.end_time";
+            default -> "ps.id";
+        };
 
         sql.append(" ORDER BY ").append(orderByField).append(" ").append(order);
 

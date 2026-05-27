@@ -4,11 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.parking.model.Car;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 public class CarRepository {
 
     private final JdbcTemplate jdbcTemplate;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
     public List<Car> findAll() {
         String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE is_deleted = false OR is_deleted IS NULL";
@@ -77,12 +79,14 @@ public class CarRepository {
     }
 
     public List<Car> findByOwnerIds(List<Long> ownerIds) {
-        String placeholders = ownerIds.stream()
-                .map(id -> "?")
-                .collect(Collectors.joining(","));
-        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars WHERE owner_id IN (" + placeholders + ") AND (is_deleted = false OR is_deleted IS NULL)";
+        String sql = "SELECT id, plate_number as plateNumber, brand, owner_id as ownerId FROM cars " +
+                     "WHERE owner_id IN (:ownerIds) AND (is_deleted = false OR is_deleted IS NULL)";
+
+        MapSqlParameterSource params = new MapSqlParameterSource();
+        params.addValue("ownerIds", ownerIds);
+
         log.info("Запрос в БД: {}", sql);
-        return jdbcTemplate.query(sql, new DataClassRowMapper<>(Car.class), ownerIds.toArray());
+        return namedParameterJdbcTemplate.query(sql, params, new DataClassRowMapper<>(Car.class));
     }
 
 }

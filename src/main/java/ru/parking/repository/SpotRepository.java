@@ -18,7 +18,7 @@ public class SpotRepository {
 
     public List<Spot> findByLotId(Long lotId) {
         log.info("Start Find Spot by LotId: {}", lotId);
-        String sql = "SELECT id, lot_id as lotId, spot_number as spotNumber, status FROM spots WHERE lot_id = ?";
+        String sql = "SELECT id, lot_id as lotId, spot_number as spotNumber, status, is_deleted as isDeleted FROM spots WHERE lot_id = ?";
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(Spot.class), lotId);
     }
 
@@ -32,7 +32,8 @@ public class SpotRepository {
 
     public void softDeleteByLotId(Long lotId) {
         String sql = "UPDATE spots SET is_deleted = true WHERE lot_id = ?";
-        jdbcTemplate.update(sql, lotId);
+       int i = jdbcTemplate.update(sql, lotId);
+       log.info("Delete Spot by LotId: {}: {}", lotId, i>0?"YES":"NO");
     }
 
     /**

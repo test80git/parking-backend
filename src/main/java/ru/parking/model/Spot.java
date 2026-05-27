@@ -8,4 +8,5 @@ public class Spot {
     private Long lotId;
     private String spotNumber;
     private String status; // free, booked, occupied
+    private Boolean isDeleted;
 }
