@@ -1,6 +1,8 @@
 package ru.parking.service;
 
 import ru.parking.dto.CreateSessionRequest;
+import ru.parking.dto.PageResponse;
+import ru.parking.dto.SessionFilterRequest;
 import ru.parking.model.ParkingSession;
 
 import java.time.LocalDateTime;
@@ -72,5 +74,7 @@ public interface SessionService {
      * Проверка на пересечение даты
      */
     boolean hasOverlap(Long spotId, LocalDateTime startTime, LocalDateTime endTime, Long excludeSessionId);
+
+    PageResponse<ParkingSession> getSessionsWithFilter(SessionFilterRequest filter);
 
 }

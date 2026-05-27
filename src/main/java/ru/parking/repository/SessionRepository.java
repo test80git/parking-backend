@@ -7,6 +7,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.parking.model.ParkingSession;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -75,62 +77,6 @@ public class SessionRepository {
         return jdbcTemplate.query(sql, new DataClassRowMapper<>(ParkingSession.class), spotId);
     }
 
-//    public ParkingSession save(ParkingSession session) {
-//        log.info("Saving session: {}", session);
-//
-//        // 1. Создать или найти владельца
-//        String ownerSql = """
-//                    INSERT INTO owners (full_name, phone)
-//                    VALUES (?, ?)
-//                    ON CONFLICT (phone) DO UPDATE SET full_name = EXCLUDED.full_name
-//                    RETURNING id
-//                """;
-//
-//        Long ownerId = jdbcTemplate.queryForObject(ownerSql, Long.class,
-//                session.getOwnerName() != null ? session.getOwnerName() : "",
-//                session.getPhone() != null ? session.getPhone() : ""
-//        );
-//
-//        // 2. Создать или найти машину
-//        String carSql = """
-//                    INSERT INTO cars (plate_number, brand, owner_id)
-//                    VALUES (?, ?, ?)
-//                    ON CONFLICT (plate_number) DO UPDATE SET brand = EXCLUDED.brand
-//                    RETURNING id
-//                """;
-//
-//        Long carId = jdbcTemplate.queryForObject(carSql, Long.class,
-//                session.getCarNumber(),
-//                session.getCarBrand() != null ? session.getCarBrand() : "",
-//                ownerId
-//        );
-//
-//        // 3. Создать сессию парковки
-//        String sessionSql = """
-//                    INSERT INTO parking_sessions (spot_id, car_id, start_time, end_time, total_price, status, is_paid)
-//                    VALUES (?, ?, ?, ?, ?, ?, ?)
-//                    RETURNING id
-//                """;
-//
-//        Long sessionId = jdbcTemplate.queryForObject(sessionSql, Long.class,
-//                session.getSpotId(),
-//                carId,
-//                session.getStartTime(),
-//                session.getEndTime(),
-//                session.getTotalPrice() != null ? session.getTotalPrice() : 0.0,
-//                session.getStatus(),
-//                session.getIsPaid() != null ? session.getIsPaid() : false
-//        );
-//        // Обновить статус места
-//        String updateSpotSql = "UPDATE spots SET status = ? WHERE id = ?";
-//        int updated = jdbcTemplate.update(updateSpotSql, session.getStatus(), session.getSpotId());
-//        log.info("Обновлено мест: {}, новый статус: {}", updated, session.getStatus());
-//
-//        session.setId(sessionId);
-//        session.setCarId(carId);
-//        return session;
-//    }
-
     /**
      * Сохранить сессию
      */
@@ -157,7 +103,8 @@ public class SessionRepository {
         return session;
     }
 
-    // Оплатить сессию
+    /** Оплатить сессию
+     */
     public void markAsPaid(Long sessionId) {
         String sql = "UPDATE parking_sessions SET is_paid = true, updated_at = NOW() WHERE id = ?";
         jdbcTemplate.update(sql, sessionId);
@@ -178,14 +125,25 @@ public class SessionRepository {
         return spotId;
     }
 
-    // Обновить сессию
-    public void update(Long carId, ParkingSession session) {
+    /**
+     * Обновляет идентификатор автомобиля в сессии парковки.
+     * Используется при изменении машины, связанной с бронью/занятостью.
+     *
+     * @param carId   новый идентификатор автомобиля
+     * @param session объект сессии, содержащий ID сессии для обновления
+     */
+    public void updateCarId(Long carId, ParkingSession session) {
         String sql = "UPDATE parking_sessions SET car_id = ?, updated_at = NOW() WHERE id = ?";
         jdbcTemplate.update(sql, carId, session.getId());
     }
 
-
-    public void updateFields(ParkingSession session) {
+    /**
+     * Обновляет основные поля сессии парковки: время окончания, стоимость, статус оплаты и статус брони.
+     * Вызывается при редактировании существующей брони/занятости.
+     *
+     * @param session объект сессии с новыми значениями полей (endTime, totalPrice, isPaid, status, id)
+     */
+    public void updateSessionFields(ParkingSession session) {
         String sql = """
                     UPDATE parking_sessions
                     SET end_time = ?,
@@ -203,6 +161,138 @@ public class SessionRepository {
                 session.getId()
         );
         log.info("Updated session fields for id: {}", session.getId());
+    }
+
+
+    // Получить все сессии (история) с фильтрацией
+    public List<ParkingSession> findAllSessions(Long spotId, String carNumber, String ownerName, Boolean isPaid,
+                                                LocalDateTime startDateFrom, LocalDateTime startDateTo,
+                                                String sortField, String sortOrder,
+                                                int limit, int offset) {
+        StringBuilder sql = new StringBuilder("""
+        SELECT ps.*, 
+               s.spot_number as spotNumber,
+               c.plate_number as carNumber,
+               c.brand as carBrand,
+               o.phone as phone,
+               o.full_name as ownerName
+        FROM parking_sessions ps
+        JOIN spots s ON ps.spot_id = s.id
+        JOIN cars c ON ps.car_id = c.id
+        JOIN owners o ON c.owner_id = o.id
+        WHERE ps.is_deleted = false
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (spotId != null) {
+            sql.append(" AND ps.spot_id = ?");
+            params.add(spotId);
+        }
+        if (carNumber != null && !carNumber.isEmpty()) {
+            sql.append(" AND c.plate_number ILIKE ?");
+            params.add("%" + carNumber + "%");
+        }
+        if (ownerName != null && !ownerName.isEmpty()) {
+            sql.append(" AND o.full_name ILIKE ?");
+            params.add("%" + ownerName + "%");
+        }
+        if (isPaid != null) {
+            sql.append(" AND ps.is_paid = ?");
+            params.add(isPaid);
+        }
+        if (startDateFrom != null) {
+            sql.append(" AND ps.start_time >= ?");
+            params.add(startDateFrom);
+        }
+        if (startDateTo != null) {
+            sql.append(" AND ps.start_time <= ?");
+            params.add(startDateTo);
+        }
+
+        String order = "asc".equalsIgnoreCase(sortOrder) ? "ASC" : "DESC";
+
+        // Маппинг полей для сортировки
+        String orderByField;
+        switch (sortField) {
+            case "spotNumber":
+                orderByField = "s.spot_number";
+                break;
+            case "carNumber":
+                orderByField = "c.plate_number";
+                break;
+            case "carBrand":
+                orderByField = "c.brand";
+                break;
+            case "ownerName":
+                orderByField = "o.full_name";
+                break;
+            case "totalPrice":
+                orderByField = "ps.total_price";
+                break;
+            case "isPaid":
+                orderByField = "ps.is_paid";
+                break;
+            case "startTime":
+                orderByField = "ps.start_time";
+                break;
+            case "endTime":
+                orderByField = "ps.end_time";
+                break;
+            default:
+                orderByField = "ps.id";
+                break;
+        }
+
+        sql.append(" ORDER BY ").append(orderByField).append(" ").append(order);
+
+        sql.append(" LIMIT ? OFFSET ?");
+        params.add(limit);
+        params.add(offset);
+
+        return jdbcTemplate.query(sql.toString(), new DataClassRowMapper<>(ParkingSession.class), params.toArray());
+    }
+
+    // Подсчёт общего количества для пагинации
+    public int countAllSessions(Long spotId, String carNumber, String ownerName, Boolean isPaid,
+                                LocalDateTime startDateFrom, LocalDateTime startDateTo) {
+        StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM parking_sessions ps
+        JOIN spots s ON ps.spot_id = s.id
+        JOIN cars c ON ps.car_id = c.id
+        JOIN owners o ON c.owner_id = o.id
+        WHERE ps.is_deleted = false
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (spotId != null) {
+            sql.append(" AND ps.spot_id = ?");
+            params.add(spotId);
+        }
+        if (carNumber != null && !carNumber.isEmpty()) {
+            sql.append(" AND c.plate_number ILIKE ?");
+            params.add("%" + carNumber + "%");
+        }
+        if (ownerName != null && !ownerName.isEmpty()) {
+            sql.append(" AND o.full_name ILIKE ?");
+            params.add("%" + ownerName + "%");
+        }
+        if (isPaid != null) {
+            sql.append(" AND ps.is_paid = ?");
+            params.add(isPaid);
+        }
+        if (startDateFrom != null) {
+            sql.append(" AND ps.start_time >= ?");
+            params.add(startDateFrom);
+        }
+        if (startDateTo != null) {
+            sql.append(" AND ps.start_time <= ?");
+            params.add(startDateTo);
+        }
+
+        return jdbcTemplate.queryForObject(sql.toString(), Integer.class, params.toArray());
     }
 
 }

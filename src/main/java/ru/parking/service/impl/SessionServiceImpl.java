@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.parking.dto.CreateSessionRequest;
+import ru.parking.dto.PageResponse;
+import ru.parking.dto.SessionFilterRequest;
 import ru.parking.model.Car;
 import ru.parking.model.Owner;
 import ru.parking.model.ParkingSession;
@@ -65,7 +67,7 @@ public class SessionServiceImpl implements SessionService {
         log.info("Start method updateCarAndOwner with ParkingSession {}", session);
         Owner owner = findOrCreateOwner(session);
         Car car = findOrCreateCar(session, owner);
-        sessionRepository.update(car.getId(), session);
+        sessionRepository.updateCarId(car.getId(), session);
     }
 
     @Override
@@ -154,7 +156,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public void updateSessionFields(ParkingSession session) {
         log.info("Start Updating session fields: {}", session);
-        sessionRepository.updateFields(session);
+        sessionRepository.updateSessionFields(session);
     }
 
     @Override
@@ -181,6 +183,28 @@ public class SessionServiceImpl implements SessionService {
             }
         }
         return false;
+    }
+
+    @Override
+    public PageResponse<ParkingSession> getSessionsWithFilter(SessionFilterRequest filter) {
+        int offset = (filter.getPage() - 1) * filter.getSize();
+        List<ParkingSession> sessions = sessionRepository.findAllSessions(
+                filter.getSpotId(), filter.getCarNumber(), filter.getOwnerName(),
+                filter.getIsPaid(), filter.getStartDateFrom(), filter.getStartDateTo(),
+                filter.getSortField(), filter.getSortOrder(),
+                filter.getSize(), offset
+        );
+        int total = sessionRepository.countAllSessions(
+                filter.getSpotId(), filter.getCarNumber(), filter.getOwnerName(),
+                filter.getIsPaid(), filter.getStartDateFrom(), filter.getStartDateTo()
+        );
+
+        PageResponse<ParkingSession> response = new PageResponse<>();
+        response.setContent(sessions);
+        response.setTotal(total);
+        response.setPage(filter.getPage());
+        response.setSize(filter.getSize());
+        return response;
     }
 
 

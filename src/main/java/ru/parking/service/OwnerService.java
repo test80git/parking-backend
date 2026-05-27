@@ -15,7 +15,11 @@ public interface OwnerService {
     List<Owner> searchByFullName(String query);
 
     List<Owner> findAllNotDeleted();
+
     Owner findById(Long id);
+
     void softDelete(Long id);
+
     void update(Owner owner);
+
 }

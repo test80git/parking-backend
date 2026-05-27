@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.parking.dto.CreateSessionRequest;
+import ru.parking.dto.PageResponse;
 import ru.parking.dto.PayRequest;
+import ru.parking.dto.SessionFilterRequest;
 import ru.parking.model.ParkingLot;
 import ru.parking.model.ParkingSession;
 import ru.parking.model.Spot;
@@ -103,8 +105,17 @@ public class ParkingController {
 
     @GetMapping("/spots/{spotId}/sessions")
     public ResponseEntity<List<ParkingSession>> getAllSpotSessions(@PathVariable Long spotId) {
+        log.info("Start get all Spot Sessions by id {}", spotId);
         List<ParkingSession> sessions = sessionService.findAllBySpotId(spotId);
         return ResponseEntity.ok(sessions);
+    }
+
+
+    @PostMapping("/sessions/filter")
+    public ResponseEntity<PageResponse<ParkingSession>> filterSessions(@RequestBody SessionFilterRequest request) {
+        log.info("Start Filter sessions: {}", request);
+        PageResponse<ParkingSession> response = sessionService.getSessionsWithFilter(request);
+        return ResponseEntity.ok(response);
     }
 
 }
